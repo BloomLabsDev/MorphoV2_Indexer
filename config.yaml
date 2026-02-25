@@ -1,0 +1,232 @@
+# yaml-language-server: $schema=./node_modules/envio/evm.schema.json
+name: morpho-vaultV2-envio
+networks:
+- id: 8453
+  start_block: 40448991
+  contracts:
+  - name: VaultV2
+    address:
+    - 0xBEfB87c93826D2f3FB43311BE38C766115269024
+    handler: src/EventHandlers.ts
+    events:
+    - event: Abdicate(bytes4 indexed selector)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: Accept(bytes4 indexed selector, bytes data)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: AccrueInterest(uint256 previousTotalAssets, uint256 newTotalAssets, uint256 performanceFeeShares, uint256 managementFeeShares)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: AddAdapter(address indexed account)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: Allocate(address indexed sender, address indexed adapter, uint256 assets, bytes32[] ids, int256 change)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: AllowanceUpdatedByTransferFrom(address indexed owner, address indexed spender, uint256 shares)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: Approval(address indexed owner, address indexed spender, uint256 shares)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: Constructor(address indexed owner, address indexed asset)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: Deallocate(address indexed sender, address indexed adapter, uint256 assets, bytes32[] ids, int256 change)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: DecreaseAbsoluteCap(address indexed sender, bytes32 indexed id, bytes idData, uint256 newAbsoluteCap)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: DecreaseRelativeCap(address indexed sender, bytes32 indexed id, bytes idData, uint256 newRelativeCap)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: DecreaseTimelock(bytes4 indexed selector, uint256 newDuration)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: Deposit(address indexed sender, address indexed onBehalf, uint256 assets, uint256 shares)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: ForceDeallocate(address indexed sender, address adapter, uint256 assets, address indexed onBehalf, bytes32[] ids, uint256 penaltyAssets)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: IncreaseAbsoluteCap(bytes32 indexed id, bytes idData, uint256 newAbsoluteCap)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: IncreaseRelativeCap(bytes32 indexed id, bytes idData, uint256 newRelativeCap)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: IncreaseTimelock(bytes4 indexed selector, uint256 newDuration)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: Permit(address indexed owner, address indexed spender, uint256 shares, uint256 nonce, uint256 deadline)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: RemoveAdapter(address indexed account)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: Revoke(address indexed sender, bytes4 indexed selector, bytes data)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetAdapterRegistry(address indexed newAdapterRegistry)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetCurator(address indexed newCurator)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetForceDeallocatePenalty(address indexed adapter, uint256 forceDeallocatePenalty)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetIsAllocator(address indexed account, bool newIsAllocator)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetIsSentinel(address indexed account, bool newIsSentinel)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetLiquidityAdapterAndData(address indexed sender, address indexed newLiquidityAdapter, bytes indexed newLiquidityData)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetManagementFee(uint256 newManagementFee)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetManagementFeeRecipient(address indexed newManagementFeeRecipient)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetMaxRate(uint256 newMaxRate)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetName(string newName)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetOwner(address indexed newOwner)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetPerformanceFee(uint256 newPerformanceFee)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetPerformanceFeeRecipient(address indexed newPerformanceFeeRecipient)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetReceiveAssetsGate(address indexed newReceiveAssetsGate)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetReceiveSharesGate(address indexed newReceiveSharesGate)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetSendAssetsGate(address indexed newSendAssetsGate)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetSendSharesGate(address indexed newSendSharesGate)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: SetSymbol(string newSymbol)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: Submit(bytes4 indexed selector, bytes data, uint256 executableAt)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: Transfer(address indexed from, address indexed to, uint256 shares)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: Withdraw(address indexed sender, address indexed receiver, address indexed onBehalf, uint256 assets, uint256 shares)
+      field_selection:
+        transaction_fields:
+          - hash
+
+  # ZeroXMorphoAdapterFactory - creates adapter proxies
+  - name: ZeroXMorphoAdapterFactory
+    address:
+    - 0x5c93E0483AC58b41075fdcC6baafBFD29927475d
+    handler: src/EventHandlers.ts
+    events:
+    - event: Create0xMorphoAdapter(address indexed parentVault, address indexed orderbook, address indexed org, address adapter)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: ImplementationUpdated(address indexed oldImplementation, address indexed newImplementation)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: OwnershipTransferred(address indexed previousOwner, address indexed newOwner)
+      field_selection:
+        transaction_fields:
+          - hash
+
+  # ZeroXMorphoAdapter - RWA investment/redemption adapter
+  - name: ZeroXMorphoAdapter
+    address:
+    - 0xa4f346Db6Ca56B300369bF1e7CB16259f1AEfe38
+    handler: src/EventHandlers.ts
+    events:
+    - event: AssetsAllocated(uint256 assets, uint256 totalIdleAssets)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: AssetsDeallocated(uint256 assets)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: InvestmentExecuted(address indexed vault, uint256 usdcAmount, uint256 rwaReceived, uint64 executionPrice, uint64 oraclePrice, uint256 timestamp)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: RedemptionExecuted(address indexed vault, uint256 rwaAmount, uint256 usdcReceived, uint64 executionPrice, uint64 oraclePrice, uint256 timestamp)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: RWAPurchasedFromIdle(uint256 usdcSpent, uint256 rwaReceived, uint256 maxPrice)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: RWASoldToRealized(uint256 rwaSold, uint256 usdcReceived, uint256 minPrice)
+      field_selection:
+        transaction_fields:
+          - hash
+    - event: LiquidityShortfall(uint256 requested, uint256 available, uint256 shortfall)
+      field_selection:
+        transaction_fields:
+          - hash
+
+unordered_multichain_mode: true
+preload_handlers: true

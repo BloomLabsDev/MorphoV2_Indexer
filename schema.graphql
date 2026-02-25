@@ -1,0 +1,787 @@
+# ============================================
+# Core State Entities
+# ============================================
+
+type Vault {
+  id: ID!                          # vaultAddress
+  address: String!
+  asset: String!
+  owner: String!
+  curator: String
+  name: String
+  symbol: String
+  totalAssets: BigInt!             # Current total assets
+  totalSupply: BigInt!             # Current total shares
+  sharePrice: BigInt!              # Computed: totalAssets / totalSupply (scaled by 1e18)
+  performanceFee: BigInt!
+  managementFee: BigInt!
+  performanceFeeRecipient: String
+  managementFeeRecipient: String
+  createdAt: BigInt!
+  createdAtBlock: BigInt!
+  createdTxHash: String!
+  lastUpdatedAt: BigInt!
+  lastUpdatedAtBlock: BigInt!
+  # Derived fields
+  snapshots: [VaultSnapshot!]! @derivedFrom(field: "vault")
+  positions: [UserVaultPosition!]! @derivedFrom(field: "vault")
+}
+
+type VaultSnapshot {
+  id: ID!                          # vault_block_logIndex
+  vault: Vault!
+  totalAssets: BigInt!
+  totalSupply: BigInt!
+  sharePrice: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type User {
+  id: ID!                          # userAddress (lowercase)
+  address: String!
+  firstSeenAt: BigInt!
+  firstSeenAtBlock: BigInt!
+  # Derived fields
+  positions: [UserVaultPosition!]! @derivedFrom(field: "user")
+  transactions: [UserTransaction!]! @derivedFrom(field: "user")
+}
+
+type UserVaultPosition {
+  id: ID!                          # userAddress_vaultAddress
+  user: User!
+  vault: Vault!
+  shares: BigInt!                  # Current share balance
+  totalDeposited: BigInt!          # Cumulative assets deposited
+  totalWithdrawn: BigInt!          # Cumulative assets withdrawn
+  totalSharesMinted: BigInt!       # Cumulative shares received from deposits
+  totalSharesBurned: BigInt!       # Cumulative shares burned on withdrawals
+  avgEntryPrice: BigInt!           # Weighted avg share price at entry (scaled by 1e18)
+  costBasis: BigInt!               # Total cost basis: shares * avgEntryPrice / 1e18
+  currentValue: BigInt!            # Current position value: shares * sharePrice / 1e18
+  realizedPnl: BigInt!             # Cost-basis adjusted PnL from closed positions
+  unrealizedPnl: BigInt!           # Unrealized PnL: currentValue - costBasis
+  totalPnl: BigInt!                # Total PnL: realizedPnl + unrealizedPnl
+  lastUpdatedAt: BigInt!
+  lastUpdatedAtBlock: BigInt!
+  lastTransactionHash: String!
+  # 
+  # NOTE: currentValue, unrealizedPnl, and totalPnl are calculated using the 
+  # share price at the time of the last position update. For real-time values,
+  # recalculate on frontend using: currentValue = shares * vault.sharePrice / 1e18
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAW
+  TRANSFER_IN
+  TRANSFER_OUT
+}
+
+type UserTransaction {
+  id: ID!                          # txHash_logIndex
+  user: User!
+  vault: Vault!
+  txType: TransactionType!         # Type of transaction (DEPOSIT, WITHDRAW, etc.)
+  assets: BigInt                   # Null for transfers
+  shares: BigInt!
+  sharePrice: BigInt!              # Share price at time of transaction
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+# ============================================
+# Event Tables with Metadata
+# ============================================
+
+type VaultV2_Abdicate {
+  id: ID!
+  selector: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_Accept {
+  id: ID!
+  selector: String!
+  data: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_AccrueInterest {
+  id: ID!
+  previousTotalAssets: BigInt!
+  newTotalAssets: BigInt!
+  performanceFeeShares: BigInt!
+  managementFeeShares: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_AddAdapter {
+  id: ID!
+  account: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_Allocate {
+  id: ID!
+  sender: String!
+  adapter: String!
+  assets: BigInt!
+  ids: [String!]!
+  change: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_AllowanceUpdatedByTransferFrom {
+  id: ID!
+  owner: String!
+  spender: String!
+  shares: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_Approval {
+  id: ID!
+  owner: String!
+  spender: String!
+  shares: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_Constructor {
+  id: ID!
+  owner: String!
+  asset: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_Deallocate {
+  id: ID!
+  sender: String!
+  adapter: String!
+  assets: BigInt!
+  ids: [String!]!
+  change: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_DecreaseAbsoluteCap {
+  id: ID!
+  sender: String!
+  event_id: String!
+  idData: String!
+  newAbsoluteCap: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_DecreaseRelativeCap {
+  id: ID!
+  sender: String!
+  event_id: String!
+  idData: String!
+  newRelativeCap: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_DecreaseTimelock {
+  id: ID!
+  selector: String!
+  newDuration: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_Deposit {
+  id: ID!
+  sender: String!
+  onBehalf: String!
+  assets: BigInt!
+  shares: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_ForceDeallocate {
+  id: ID!
+  sender: String!
+  adapter: String!
+  assets: BigInt!
+  onBehalf: String!
+  ids: [String!]!
+  penaltyAssets: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_IncreaseAbsoluteCap {
+  id: ID!
+  event_id: String!
+  idData: String!
+  newAbsoluteCap: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_IncreaseRelativeCap {
+  id: ID!
+  event_id: String!
+  idData: String!
+  newRelativeCap: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_IncreaseTimelock {
+  id: ID!
+  selector: String!
+  newDuration: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_Permit {
+  id: ID!
+  owner: String!
+  spender: String!
+  shares: BigInt!
+  nonce: BigInt!
+  deadline: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_RemoveAdapter {
+  id: ID!
+  account: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_Revoke {
+  id: ID!
+  sender: String!
+  selector: String!
+  data: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetAdapterRegistry {
+  id: ID!
+  newAdapterRegistry: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetCurator {
+  id: ID!
+  newCurator: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetForceDeallocatePenalty {
+  id: ID!
+  adapter: String!
+  forceDeallocatePenalty: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetIsAllocator {
+  id: ID!
+  account: String!
+  newIsAllocator: Boolean!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetIsSentinel {
+  id: ID!
+  account: String!
+  newIsSentinel: Boolean!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetLiquidityAdapterAndData {
+  id: ID!
+  sender: String!
+  newLiquidityAdapter: String!
+  newLiquidityData: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetManagementFee {
+  id: ID!
+  newManagementFee: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetManagementFeeRecipient {
+  id: ID!
+  newManagementFeeRecipient: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetMaxRate {
+  id: ID!
+  newMaxRate: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetName {
+  id: ID!
+  newName: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetOwner {
+  id: ID!
+  newOwner: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetPerformanceFee {
+  id: ID!
+  newPerformanceFee: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetPerformanceFeeRecipient {
+  id: ID!
+  newPerformanceFeeRecipient: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetReceiveAssetsGate {
+  id: ID!
+  newReceiveAssetsGate: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetReceiveSharesGate {
+  id: ID!
+  newReceiveSharesGate: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetSendAssetsGate {
+  id: ID!
+  newSendAssetsGate: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetSendSharesGate {
+  id: ID!
+  newSendSharesGate: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_SetSymbol {
+  id: ID!
+  newSymbol: String!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_Submit {
+  id: ID!
+  selector: String!
+  data: String!
+  executableAt: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_Transfer {
+  id: ID!
+  from: String!
+  to: String!
+  shares: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+type VaultV2_Withdraw {
+  id: ID!
+  sender: String!
+  receiver: String!
+  onBehalf: String!
+  assets: BigInt!
+  shares: BigInt!
+  vault_id: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  logIndex: Int!
+}
+
+# ============================================
+# 0xMorphoAdapter Entities
+# ============================================
+
+# Adapter entity - tracks aggregate state (reconstructed from events)
+type Adapter {
+  id: ID!                           # adapter proxy address
+  vault_id: String!                 # parent VaultV2 address
+  factory_id: String!               # factory that created it
+  orderbookAddress: String!         # Orderbook address
+  orgAddress: String!               # Org contract address
+  
+  # Cumulative counters (from events)
+  totalAllocated: BigInt!           # sum of AssetsAllocated.assets
+  totalDeallocated: BigInt!         # sum of AssetsDeallocated.assets
+  totalInvested: BigInt!            # sum of InvestmentExecuted.usdcAmount
+  totalRedeemed: BigInt!            # sum of RedemptionExecuted.usdcReceived
+  totalRWABought: BigInt!           # sum of InvestmentExecuted.rwaReceived
+  totalRWASold: BigInt!             # sum of RedemptionExecuted.rwaAmount
+  
+  # Calculated current state
+  currentIdleAssets: BigInt!        # allocated - invested + redeemed - deallocated
+  currentRWAHoldings: BigInt!       # rwaBought - rwaSold (in tokens)
+  
+  # Counts
+  allocationCount: Int!
+  deallocationCount: Int!
+  investmentCount: Int!
+  redemptionCount: Int!
+  
+  # Timestamps
+  createdAt: BigInt!
+  lastUpdatedAt: BigInt!
+}
+
+# AdapterInvestment - individual investment record (USDC -> RWA)
+type AdapterInvestment {
+  id: ID!                           # txHash_logIndex
+  adapter_id: String!               # Adapter address
+  vault_id: String!                 # VaultV2 address
+  usdcAmount: BigInt!               # USDC spent
+  rwaReceived: BigInt!              # RWA tokens received
+  executionPrice: BigInt!           # Actual price paid per token
+  oraclePrice: BigInt!              # NAV/Oracle price at execution time
+  vaultSharePrice: BigInt!          # Vault share price at time
+  timestamp: BigInt!                # Block timestamp
+  blockNumber: BigInt!              # Block number
+  transactionHash: String!          # Transaction hash
+}
+
+# AdapterRedemption - individual redemption record (RWA -> USDC)
+type AdapterRedemption {
+  id: ID!                           # txHash_logIndex
+  adapter_id: String!               # Adapter address
+  vault_id: String!                 # VaultV2 address
+  rwaAmount: BigInt!                # RWA tokens sold
+  usdcReceived: BigInt!             # USDC received
+  executionPrice: BigInt!           # Actual price per token
+  oraclePrice: BigInt!              # NAV/Oracle price at execution time
+  vaultSharePrice: BigInt!          # Vault share price at time
+  timestamp: BigInt!                # Block timestamp
+  blockNumber: BigInt!              # Block number
+  transactionHash: String!          # Transaction hash
+}
+
+# AdapterFactory entity
+type AdapterFactory {
+  id: ID!                           # factory address
+  implementation: String!           # Current implementation address
+  owner: String!                    # Factory owner
+  adapterCount: Int!                # Number of adapters created
+  createdAt: BigInt!                # First seen timestamp
+  lastUpdatedAt: BigInt!            # Last update timestamp
+}
+
+# ============================================
+# Adapter Raw Event Tables
+# ============================================
+
+type ZeroXMorphoAdapterFactory_Create0xMorphoAdapter {
+  id: ID!
+  parentVault: String!
+  orderbook: String!
+  org: String!
+  adapter: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+}
+
+type ZeroXMorphoAdapterFactory_ImplementationUpdated {
+  id: ID!
+  oldImplementation: String!
+  newImplementation: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+}
+
+type ZeroXMorphoAdapterFactory_OwnershipTransferred {
+  id: ID!
+  previousOwner: String!
+  newOwner: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+}
+
+type ZeroXMorphoAdapter_AssetsAllocated {
+  id: ID!
+  assets: BigInt!
+  totalIdleAssets: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  adapter_id: String!
+}
+
+type ZeroXMorphoAdapter_AssetsDeallocated {
+  id: ID!
+  assets: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  adapter_id: String!
+}
+
+type ZeroXMorphoAdapter_InvestmentExecuted {
+  id: ID!
+  vault: String!
+  usdcAmount: BigInt!
+  rwaReceived: BigInt!
+  executionPrice: BigInt!
+  oraclePrice: BigInt!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  transactionHash: String!
+  adapter_id: String!
+}
+
+type ZeroXMorphoAdapter_RedemptionExecuted {
+  id: ID!
+  vault: String!
+  rwaAmount: BigInt!
+  usdcReceived: BigInt!
+  executionPrice: BigInt!
+  oraclePrice: BigInt!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  transactionHash: String!
+  adapter_id: String!
+}
+
+type ZeroXMorphoAdapter_RWAPurchasedFromIdle {
+  id: ID!
+  usdcSpent: BigInt!
+  rwaReceived: BigInt!
+  maxPrice: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  adapter_id: String!
+}
+
+type ZeroXMorphoAdapter_RWASoldToRealized {
+  id: ID!
+  rwaSold: BigInt!
+  usdcReceived: BigInt!
+  minPrice: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  adapter_id: String!
+}
+
+type ZeroXMorphoAdapter_LiquidityShortfall {
+  id: ID!
+  requested: BigInt!
+  available: BigInt!
+  shortfall: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  adapter_id: String!
+}
+
+# ============================================
+# Unified Vault Transaction History
+# ============================================
+
+# VaultTransaction - unified transaction record for all vault-related events
+type VaultTransaction {
+  id: ID!                          # txHash_logIndex
+  userAddress: String!             # Primary user involved
+  contractAddress: String!         # Contract that emitted event
+  txType: String!                  # Transaction type (see types below)
+  # Transaction types:
+  # VaultV2: DEPOSIT, WITHDRAW, TRANSFER_IN, TRANSFER_OUT, ALLOCATE, DEALLOCATE, FORCE_DEALLOCATE, ACCRUE_INTEREST
+  # Adapter: ASSETS_ALLOCATED, ASSETS_DEALLOCATED, INVESTMENT_EXECUTED, REDEMPTION_EXECUTED, RWA_PURCHASED, RWA_SOLD, LIQUIDITY_SHORTFALL
+  # Factory: ADAPTER_CREATED
+  
+  # Transaction details
+  assets: BigInt                   # USDC/asset amount
+  shares: BigInt                   # Vault shares
+  sharePrice: BigInt               # Share price at time of tx
+  
+  # RWA-specific (for adapter transactions)
+  rwaAmount: BigInt                # RWA tokens involved
+  executionPrice: BigInt           # Execution price per RWA token
+  oraclePrice: BigInt              # Oracle/NAV price at time
+  
+  # Metadata
+  timestamp: BigInt!               # Block timestamp
+  blockNumber: BigInt!             # Block number
+  transactionHash: String!         # Transaction hash
+  logIndex: Int!                   # Log index
+  
+  # For filtering
+  vault_id: String                 # Vault address
+  adapter_id: String               # Adapter address (if applicable)
+}
